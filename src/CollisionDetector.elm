@@ -119,19 +119,19 @@ updatePosition id topLeft height width (CollisionDetector config) =
 findCollisions : List (Collidable msg) -> List ( Collidable msg, Collidable msg )
 findCollisions cD =
     case cD of
-        x1 :: x2 :: xs ->
-            if Collidable.areCollided x1 x2 then
-                ( x1, x2 )
-                    :: List.append
-                        (findCollisions (x1 :: xs))
-                        (findCollisions (x2 :: xs))
+        x :: xs ->
+            List.filterMap
+                (\other ->
+                    if Collidable.areCollided x other then
+                        Just ( x, other )
 
-            else
-                List.append
-                    (findCollisions (x1 :: xs))
-                    (findCollisions (x2 :: xs))
+                    else
+                        Nothing
+                )
+                xs
+                ++ findCollisions xs
 
-        _ ->
+        [] ->
             []
 
 
