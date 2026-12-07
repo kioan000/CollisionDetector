@@ -12,7 +12,7 @@ module Collidable exposing
     )
 
 import Collidable.BoundingBox as BoundingBox exposing (BoundingBox)
-import Collidable.Point as Point exposing (Point)
+import Collidable.Point exposing (Point)
 
 
 type Collidable msg

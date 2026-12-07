@@ -5,7 +5,11 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "demo": "elm-live src/Example/Example.elm --open -- --debug"
+    "demo": "elm-live src/Example/Example.elm --open -- --debug",
+    "build": "elm make src/Example/Example.elm --output=/dev/null",
+    "format": "elm-format --yes src review/src",
+    "format:check": "elm-format --validate src review/src",
+    "review": "elm-review"
   },
   "repository": {
     "type": "git",
@@ -24,12 +28,12 @@
   },
   "homepage": "https://github.com/kioan000/CollisionDetector#readme",
   "dependencies": {
-    "elm": "^0.19.1-5"
+    "elm": "^0.19.3-0"
   },
   "devDependencies": {
-    "elm-format": "^0.8.4",
+    "elm-format": "^0.8.8",
     "elm-live": "^4.0.2",
-    "elm-review": "^2.4.1",
-    "elm-test": "^0.19.1-revision6"
+    "elm-review": "^2.13.5",
+    "elm-test": "^0.19.3-0"
   }
 }

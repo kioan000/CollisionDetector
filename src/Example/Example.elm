@@ -2,8 +2,8 @@ module Example.Example exposing (main)
 
 import Browser exposing (Document)
 import Browser.Dom as Dom
-import Collidable as Collidable exposing (Collidable)
-import CollisionDetector as CollisionDetector exposing (CollisionDetector)
+import Collidable exposing (Collidable)
+import CollisionDetector exposing (CollisionDetector)
 import Html exposing (..)
 import Html.Attributes exposing (..)
 import Html.Events exposing (on, onClick)
