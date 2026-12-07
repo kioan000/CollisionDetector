@@ -1,189 +1,257 @@
 module Example exposing (main)
 
 import Browser exposing (Document)
-import Browser.Dom as Dom
-import Collidable exposing (Collidable)
-import CollisionDetector exposing (CollisionDetector)
-import Html exposing (..)
-import Html.Attributes exposing (..)
-import Html.Events exposing (on, onClick)
-import Json.Decode as Json
-import Utils.Render as Render
-import Utils.Update as UtilsUpdate
+import Demo.Dodge as Dodge
+import Demo.Drag as Drag
+import Demo.Orbits as Orbits
+import Demo.Scroll as Scroll
+import Html exposing (Html, a, button, code, div, header, input, label, main_, nav, p, span, strong, text)
+import Html.Attributes exposing (checked, class, classList, href, type_)
+import Html.Events exposing (onCheck, onClick)
 
 
-type Msg
-    = SquareCollision (Collidable Msg) (Collidable Msg)
-    | CollisionDetectorMsg (CollisionDetector.Msg Msg)
-    | CollisionDetectorError Dom.Error
-    | ToggleDebugView
+type Tab
+    = OrbitsTab
+    | DragTab
+    | DodgeTab
+    | ScrollTab
+
+
+tabs : List Tab
+tabs =
+    [ OrbitsTab, DragTab, DodgeTab, ScrollTab ]
+
+
+type Page
+    = OrbitsPage Orbits.Model
+    | DragPage Drag.Model
+    | DodgePage Dodge.Model
+    | ScrollPage Scroll.Model
 
 
 type alias Model =
-    { collisionDetector : CollisionDetector Msg
-    , message : String
-    , isDebugEnabled : Bool
+    { page : Page
+    , debug : Bool
     }
 
 
-initialModel : Model
-initialModel =
-    { collisionDetector =
-        CollisionDetector.collisionDetector
-            CollisionDetectorMsg
-            CollisionDetectorError
-    , message = ""
-    , isDebugEnabled = False
-    }
-
-
-view : Model -> Document Msg
-view model =
-    { title = "Example"
-    , body =
-        [ div []
-            [ label [ for "debugCheckBox" ] [ text "Enable debug view" ]
-            , input [ type_ "checkbox", checked model.isDebugEnabled, onClick ToggleDebugView, name "debugCheckBox" ] []
-            ]
-        , div [ style "height" "100vh", style "overflow" "scroll", style "position" "relative", onScroll (CollisionDetector.tickEvent model.collisionDetector) ]
-            [ div [ style "display" "flex", style "flex-flow" "column", style "min-height" "300vh", style "padding-top" "200px" ]
-                [ h1 [ style "position" "fixed", style "left" "0", style "top" "0" ] [ text model.message ]
-                , square1
-                , path "path1" []
-                , path "path2" []
-                , box2 []
-                , path "path3" []
-                , path "path4" []
-                , path "path5" []
-                ]
-            , debugView model
-                |> Render.when model.isDebugEnabled
-            ]
-        ]
-    }
-
-
-debugView : Model -> Html Msg
-debugView model =
-    div []
-        [ model.collisionDetector
-            |> CollisionDetector.viewBoundingBox "square1"
-        , model.collisionDetector
-            |> CollisionDetector.viewBoundingBox "path1"
-        , model.collisionDetector
-            |> CollisionDetector.viewBoundingBox "path2"
-        , model.collisionDetector
-            |> CollisionDetector.viewBoundingBox "square2"
-        , model.collisionDetector
-            |> CollisionDetector.viewBoundingBox "path3"
-        , model.collisionDetector
-            |> CollisionDetector.viewBoundingBox "path4"
-        , model.collisionDetector
-            |> CollisionDetector.viewBoundingBox "path5"
-        ]
-
-
-onScroll : msg -> Attribute msg
-onScroll msg =
-    on "scroll" (Json.succeed msg)
-
-
-square1 : Html Msg
-square1 =
-    div
-        [ id "square1"
-        , style "height" "100px"
-        , style "width" "100px"
-        , style "position" "fixed"
-        , style "left" "calc(50% - 50px)"
-        , style "top" "100px"
-        , style "background-color" "red"
-        , style "z-index" "10"
-        , style "transform" "rotate(45deg)"
-        ]
-        []
-
-
-box2 : List (Html.Attribute Msg) -> Html Msg
-box2 attributes =
-    div
-        (List.append attributes
-            [ id "square2"
-            , style "height" "100px"
-            , style "width" "100px"
-            , style "left" "50%"
-            , style "background-color" "blue"
-            , style "margin" "0 auto"
-            ]
-        )
-        []
-
-
-path : String -> List (Html.Attribute Msg) -> Html Msg
-path idValue attributes =
-    div
-        (List.append attributes
-            [ id idValue
-            , style "width" "20px"
-            , style "height" "100px"
-            , style "background-color" "black"
-            , style "margin" "15vh auto"
-            ]
-        )
-        []
-
-
-subscriptions : Model -> Sub Msg
-subscriptions model =
-    Sub.batch
-        []
-
-
-update : Msg -> Model -> ( Model, Cmd Msg )
-update msg model =
-    case msg of
-        SquareCollision square collidable ->
-            model
-                |> setMessage (Collidable.pickId square ++ " collided with " ++ Collidable.pickId collidable)
-                |> UtilsUpdate.withoutCmds
-
-        CollisionDetectorMsg cdMsg ->
-            model
-                |> CollisionDetector.update cdMsg
-
-        CollisionDetectorError (Dom.NotFound error) ->
-            model
-                |> setMessage ("Error not found: " ++ error)
-                |> UtilsUpdate.withoutCmds
-
-        ToggleDebugView ->
-            model
-                |> toggleIsDebugEnabled
-                |> UtilsUpdate.withoutCmds
-
-
-setMessage : String -> Model -> Model
-setMessage msg model =
-    { model | message = msg }
-
-
-toggleIsDebugEnabled : Model -> Model
-toggleIsDebugEnabled model =
-    { model | isDebugEnabled = not model.isDebugEnabled }
+type Msg
+    = SelectTab Tab
+    | SetDebug Bool
+    | OrbitsMsg Orbits.Msg
+    | DragMsg Drag.Msg
+    | DodgeMsg Dodge.Msg
+    | ScrollMsg Scroll.Msg
 
 
 init : () -> ( Model, Cmd Msg )
 init _ =
-    initialModel
-        |> UtilsUpdate.withCmdsMap
-            [ .collisionDetector >> CollisionDetector.addCollidable (Collidable.collidable "square1" |> Collidable.withCollisionEvent SquareCollision)
-            , .collisionDetector >> CollisionDetector.addCollidable (Collidable.collidable "path1")
-            , .collisionDetector >> CollisionDetector.addCollidable (Collidable.collidable "path2")
-            , .collisionDetector >> CollisionDetector.addCollidable (Collidable.collidable "square2")
-            , .collisionDetector >> CollisionDetector.addCollidable (Collidable.collidable "path3")
-            , .collisionDetector >> CollisionDetector.addCollidable (Collidable.collidable "path4")
-            , .collisionDetector >> CollisionDetector.addCollidable (Collidable.collidable "path5")
+    let
+        ( page, cmd ) =
+            initPage OrbitsTab
+    in
+    ( { page = page, debug = False }, cmd )
+
+
+{-| Each demo starts with a new detector, so switching tabs never leaves the
+previous demo's elements tracked.
+-}
+initPage : Tab -> ( Page, Cmd Msg )
+initPage tab =
+    case tab of
+        OrbitsTab ->
+            Orbits.init |> wrap OrbitsPage OrbitsMsg
+
+        DragTab ->
+            Drag.init |> wrap DragPage DragMsg
+
+        DodgeTab ->
+            Dodge.init |> wrap DodgePage DodgeMsg
+
+        ScrollTab ->
+            Scroll.init |> wrap ScrollPage ScrollMsg
+
+
+wrap : (model -> Page) -> (msg -> Msg) -> ( model, Cmd msg ) -> ( Page, Cmd Msg )
+wrap toPage toMsg ( model, cmd ) =
+    ( toPage model, Cmd.map toMsg cmd )
+
+
+tabOf : Page -> Tab
+tabOf page =
+    case page of
+        OrbitsPage _ ->
+            OrbitsTab
+
+        DragPage _ ->
+            DragTab
+
+        DodgePage _ ->
+            DodgeTab
+
+        ScrollPage _ ->
+            ScrollTab
+
+
+update : Msg -> Model -> ( Model, Cmd Msg )
+update msg model =
+    case ( msg, model.page ) of
+        ( SelectTab tab, _ ) ->
+            if tab == tabOf model.page then
+                ( model, Cmd.none )
+
+            else
+                let
+                    ( page, cmd ) =
+                        initPage tab
+                in
+                ( { model | page = page }, cmd )
+
+        ( SetDebug debug, _ ) ->
+            ( { model | debug = debug }, Cmd.none )
+
+        ( OrbitsMsg subMsg, OrbitsPage sub ) ->
+            Orbits.update subMsg sub |> wrap OrbitsPage OrbitsMsg |> withPage model
+
+        ( DragMsg subMsg, DragPage sub ) ->
+            Drag.update subMsg sub |> wrap DragPage DragMsg |> withPage model
+
+        ( DodgeMsg subMsg, DodgePage sub ) ->
+            Dodge.update subMsg sub |> wrap DodgePage DodgeMsg |> withPage model
+
+        ( ScrollMsg subMsg, ScrollPage sub ) ->
+            Scroll.update subMsg sub |> wrap ScrollPage ScrollMsg |> withPage model
+
+        _ ->
+            -- A message from a demo that is no longer on screen.
+            ( model, Cmd.none )
+
+
+withPage : Model -> ( Page, Cmd Msg ) -> ( Model, Cmd Msg )
+withPage model ( page, cmd ) =
+    ( { model | page = page }, cmd )
+
+
+subscriptions : Model -> Sub Msg
+subscriptions model =
+    case model.page of
+        OrbitsPage sub ->
+            Orbits.subscriptions sub |> Sub.map OrbitsMsg
+
+        DragPage sub ->
+            Drag.subscriptions sub |> Sub.map DragMsg
+
+        DodgePage sub ->
+            Dodge.subscriptions sub |> Sub.map DodgeMsg
+
+        ScrollPage _ ->
+            Sub.none
+
+
+
+-- VIEW
+
+
+type alias TabInfo =
+    { label : String
+    , summary : String
+    , api : List String
+    }
+
+
+info : Tab -> TabInfo
+info tab =
+    case tab of
+        OrbitsTab ->
+            { label = "Orbits"
+            , summary = "CSS animations move every body. The detector reads their positions from the DOM on each animation frame, and a body flashes when its box touches another one."
+            , api = [ "tickOnAnimationFrame", "withCollisionEvent" ]
+            }
+
+        DragTab ->
+            { label = "Drag & drop"
+            , summary = "Drag the card onto a tray. The tray under the card lights up, and dropping the card files it there."
+            , api = [ "tickOnAnimationFrame", "addCollidable" ]
+            }
+
+        DodgeTab ->
+            { label = "Meteor shower"
+            , summary = "Steer the ship with the arrow keys and avoid the meteors. Touching one costs a life."
+            , api = [ "tickOnAnimationFrame", "withCollisionEvent" ]
+            }
+
+        ScrollTab ->
+            { label = "Scroll sensor"
+            , summary = "Scroll the article. The scroll events run the checks, and the chapter under the sensor line becomes the active one."
+            , api = [ "tickEvent", "withCollisionEvent" ]
+            }
+
+
+view : Model -> Document Msg
+view model =
+    let
+        current : Tab
+        current =
+            tabOf model.page
+
+        currentInfo : TabInfo
+        currentInfo =
+            info current
+    in
+    { title = "CollisionDetector · " ++ currentInfo.label
+    , body =
+        [ div [ class "app" ]
+            [ header [ class "topbar" ]
+                [ div [ class "brand" ]
+                    [ span [ class "logo" ] [ span [] [], span [] [] ]
+                    , div []
+                        [ strong [] [ text "CollisionDetector" ]
+                        , span [ class "muted" ] [ text "DOM collision detection for Elm" ]
+                        ]
+                    ]
+                , nav [ class "tabs" ] (List.map (viewTab current) tabs)
+                , div [ class "topbar-end" ]
+                    [ label [ class "switch" ]
+                        [ input [ type_ "checkbox", checked model.debug, onCheck SetDebug ] []
+                        , span [ class "switch-track" ] []
+                        , text "Bounding boxes"
+                        ]
+                    , a [ class "repo", href "https://github.com/kioan000/CollisionDetector" ] [ text "GitHub" ]
+                    ]
+                ]
+            , div [ class "intro" ]
+                [ p [] [ text currentInfo.summary ]
+                , div [ class "api" ] (List.map (\name -> code [] [ text name ]) currentInfo.api)
+                ]
+            , main_ [] [ viewPage model ]
             ]
+        ]
+    }
+
+
+viewTab : Tab -> Tab -> Html Msg
+viewTab current tab =
+    button
+        [ classList [ ( "tab", True ), ( "active", tab == current ) ]
+        , onClick (SelectTab tab)
+        ]
+        [ text (info tab).label ]
+
+
+viewPage : Model -> Html Msg
+viewPage model =
+    case model.page of
+        OrbitsPage sub ->
+            Orbits.view model.debug sub |> Html.map OrbitsMsg
+
+        DragPage sub ->
+            Drag.view model.debug sub |> Html.map DragMsg
+
+        DodgePage sub ->
+            Dodge.view model.debug sub |> Html.map DodgeMsg
+
+        ScrollPage sub ->
+            Scroll.view model.debug sub |> Html.map ScrollMsg
 
 
 main : Program () Model Msg

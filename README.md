@@ -25,4 +25,11 @@ npm run format:check   # elm-format
 npm run review         # elm-review
 ```
 
-The demo checks for collisions when you scroll the column in the page, and the "Enable debug view" checkbox draws the bounding boxes the detector tracks.
+The demo has four examples, each with its own detector:
+
+- Orbits: planets and comets moved by CSS animations, checked on every animation frame.
+- Drag & drop: a card that lights up the tray under it and is filed there when you drop it.
+- Meteor shower: a small game where the ship loses a life when it touches a meteor.
+- Scroll sensor: a fixed line that highlights the chapter under it, checked on scroll events with `tickEvent`.
+
+The "Bounding boxes" switch in the header draws the boxes the detector tracks.
