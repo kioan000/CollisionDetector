@@ -28,14 +28,17 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.elm
-          key: elm-${{ runner.os }}-${{ hashFiles('elm.json', 'review/elm.json') }}
+          key: elm-${{ runner.os }}-${{ hashFiles('elm.json', 'review/elm.json', 'example/elm.json') }}
           restore-keys: elm-${{ runner.os }}-
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
+      - name: Build library
         run: npm run build
+
+      - name: Build example
+        run: npm run build:example
 
       - name: Check formatting
         run: npm run format:check

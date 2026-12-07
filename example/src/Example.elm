@@ -1,4 +1,4 @@
-module Example.Example exposing (main)
+module Example exposing (main)
 
 import Browser exposing (Document)
 import Browser.Dom as Dom
