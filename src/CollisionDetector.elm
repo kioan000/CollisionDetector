@@ -12,7 +12,7 @@ module CollisionDetector exposing
 
 import Browser.Dom as Dom
 import Browser.Events as BrowserEvents
-import Collidable as Collidable exposing (Collidable)
+import Collidable exposing (Collidable)
 import Collidable.BoundingBox as BoundingBox
 import Collidable.Point as Point exposing (Point)
 import Dict exposing (Dict)
@@ -155,11 +155,6 @@ pickCollidables (CollisionDetector config) =
 pickCollidablesId : CollisionDetector msg -> List String
 pickCollidablesId (CollisionDetector config) =
     Dict.keys config.elementsThree
-
-
-pickCollisionHandlers : CollisionDetector msg -> List (Collidable.CollisionEvent msg)
-pickCollisionHandlers =
-    pickCollidables >> List.map Collidable.pickCollisionEvent >> List.filterMap identity
 
 
 pickErrorMsg : CollisionDetector msg -> (Dom.Error -> msg)

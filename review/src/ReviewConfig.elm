@@ -34,6 +34,18 @@ config =
     , NoUnused.CustomTypeConstructors.rule []
     , NoUnused.Dependencies.rule
     , NoUnused.Exports.rule
+        -- These modules are the public API of the library: their exports are
+        -- meant to be used by consumers, not necessarily inside this repo.
+        |> Rule.ignoreErrorsForFiles
+            [ "src/CollisionDetector.elm"
+            , "src/Collidable.elm"
+            , "src/Collidable/BoundingBox.elm"
+            , "src/Collidable/Point.elm"
+            , "src/Utils/Update.elm"
+            , "src/Utils/Maybe.elm"
+            ]
     , NoUnused.Modules.rule
+        -- Utility module kept on purpose even if not imported yet.
+        |> Rule.ignoreErrorsForFiles [ "src/Utils/Maybe.elm" ]
     , NoUnused.Variables.rule
     ]
