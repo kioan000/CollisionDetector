@@ -5,11 +5,12 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "demo": "elm-live src/Example/Example.elm --open -- --debug",
-    "build": "elm make src/Example/Example.elm --output=/dev/null",
-    "format": "elm-format --yes src review/src",
-    "format:check": "elm-format --validate src review/src",
-    "review": "elm-review"
+    "demo": "webpack serve --config example/webpack.config.mjs --mode development",
+    "build": "elm make --output=/dev/null",
+    "format": "elm-format --yes src example/src review/src",
+    "format:check": "elm-format --validate src example/src review/src",
+    "review": "elm-review",
+    "build:example": "webpack --config example/webpack.config.mjs --mode production"
   },
   "repository": {
     "type": "git",
@@ -31,9 +32,15 @@
     "elm": "^0.19.3-0"
   },
   "devDependencies": {
+    "@elm-toolkit/cli-lib": "https://github.com/kioan000/elm-toolkit/releases/download/v0.1.0-alpha.4/elm-toolkit-cli-lib-0.1.0-alpha.4.tgz",
+    "@elm-toolkit/node-elm-compiler": "https://github.com/kioan000/elm-toolkit/releases/download/v0.1.0-alpha.4/elm-toolkit-node-elm-compiler-0.1.0-alpha.4.tgz",
+    "@elm-toolkit/webpack-elm-loader": "https://github.com/kioan000/elm-toolkit/releases/download/v0.1.0-alpha.4/elm-toolkit-webpack-elm-loader-0.1.0-alpha.4.tgz",
     "elm-format": "^0.8.8",
-    "elm-live": "^4.0.2",
     "elm-review": "^2.13.5",
-    "elm-test": "^0.19.3-0"
+    "elm-test": "^0.19.3-0",
+    "html-webpack-plugin": "^5.6.8",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.1",
+    "webpack-dev-server": "^6.2.0"
   }
 }

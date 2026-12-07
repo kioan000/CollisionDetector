@@ -5,13 +5,14 @@ updates:
     schedule:
       interval: weekly
     groups:
-      elm-tooling:
+      dev-tooling:
         patterns: ["*"]
 
   - package-ecosystem: elm
     directories:
       - /
       - /review
+      - /example
     schedule:
       interval: weekly
 

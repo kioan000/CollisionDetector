@@ -3,5 +3,7 @@
 /node_modules/
 /elm-stuff/
 /review/elm-stuff
-index.html
+/index.html
 !*/.gitkeep
+/example/dist/
+/example/elm-stuff/
