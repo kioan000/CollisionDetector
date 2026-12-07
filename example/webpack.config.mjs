@@ -4,6 +4,9 @@ import HtmlWebpackPlugin from 'html-webpack-plugin'
 /** @type {import('@elm-toolkit/webpack-elm-loader').ElmLoaderOptions} */
 const elmLoaderOptions = {
   cwd: import.meta.dirname,
+  // The demos send a message on every animation frame: the Elm debugger would
+  // keep all of them in its history and slow the page down.
+  debug: false,
   pathToElm: path.resolve(import.meta.dirname, '../node_modules/.bin/elm'),
 }
 
