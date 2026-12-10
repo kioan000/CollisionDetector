@@ -3,6 +3,7 @@ module Example exposing (main)
 import Browser exposing (Document)
 import Demo.Dodge as Dodge
 import Demo.Drag as Drag
+import Demo.Drive as Drive
 import Demo.Orbits as Orbits
 import Demo.Scroll as Scroll
 import Html exposing (Html, a, button, code, div, header, input, label, main_, nav, p, span, strong, text)
@@ -15,11 +16,12 @@ type Tab
     | DragTab
     | DodgeTab
     | ScrollTab
+    | DriveTab
 
 
 tabs : List Tab
 tabs =
-    [ OrbitsTab, DragTab, DodgeTab, ScrollTab ]
+    [ OrbitsTab, DragTab, DodgeTab, ScrollTab, DriveTab ]
 
 
 type Page
@@ -27,6 +29,7 @@ type Page
     | DragPage Drag.Model
     | DodgePage Dodge.Model
     | ScrollPage Scroll.Model
+    | DrivePage Drive.Model
 
 
 type alias Model =
@@ -42,6 +45,7 @@ type Msg
     | DragMsg Drag.Msg
     | DodgeMsg Dodge.Msg
     | ScrollMsg Scroll.Msg
+    | DriveMsg Drive.Msg
 
 
 init : () -> ( Model, Cmd Msg )
@@ -71,6 +75,9 @@ initPage tab =
         ScrollTab ->
             Scroll.init |> wrap ScrollPage ScrollMsg
 
+        DriveTab ->
+            Drive.init |> wrap DrivePage DriveMsg
+
 
 wrap : (model -> Page) -> (msg -> Msg) -> ( model, Cmd msg ) -> ( Page, Cmd Msg )
 wrap toPage toMsg ( model, cmd ) =
@@ -91,6 +98,9 @@ tabOf page =
 
         ScrollPage _ ->
             ScrollTab
+
+        DrivePage _ ->
+            DriveTab
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -122,6 +132,9 @@ update msg model =
         ( ScrollMsg subMsg, ScrollPage sub ) ->
             Scroll.update subMsg sub |> wrap ScrollPage ScrollMsg |> withPage model
 
+        ( DriveMsg subMsg, DrivePage sub ) ->
+            Drive.update subMsg sub |> wrap DrivePage DriveMsg |> withPage model
+
         _ ->
             -- A message from a demo that is no longer on screen.
             ( model, Cmd.none )
@@ -146,6 +159,9 @@ subscriptions model =
 
         ScrollPage _ ->
             Sub.none
+
+        DrivePage sub ->
+            Drive.subscriptions sub |> Sub.map DriveMsg
 
 
 
@@ -183,6 +199,12 @@ info tab =
         ScrollTab ->
             { label = "Scroll sensor"
             , summary = "Scroll the article. The scroll events run the checks, and the chapter under the sensor line becomes the active one."
+            , api = [ "tickEvent", "withCollisionEvent" ]
+            }
+
+        DriveTab ->
+            { label = "Drive"
+            , summary = "Scroll down the road. The car starts to follow you when it touches the middle of the view, reverses with its lights on when you scroll up, and stops at the start line or in the parking space."
             , api = [ "tickEvent", "withCollisionEvent" ]
             }
 
@@ -252,6 +274,9 @@ viewPage model =
 
         ScrollPage sub ->
             Scroll.view model.debug sub |> Html.map ScrollMsg
+
+        DrivePage sub ->
+            Drive.view model.debug sub |> Html.map DriveMsg
 
 
 main : Program () Model Msg
