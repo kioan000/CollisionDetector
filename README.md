@@ -35,4 +35,6 @@ The demo has five examples, each with its own detector:
 - Scroll sensor: a fixed line that highlights the chapter under it, checked on scroll events with `tickEvent`.
 - Drive: a car that follows the middle of the view down a long road, reverses with its lights on, and parks; its collisions with the view, the start line and a curb decide when it moves, checked on scroll events with `tickEvent`.
 
+Each example has its own address, so you can link to it: add `#orbits`, `#drag`, `#meteors`, `#scroll` or `#drive` to the demo URL.
+
 The "Bounding boxes" switch in the header draws the boxes the detector tracks.
