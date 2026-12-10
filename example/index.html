@@ -67,6 +67,7 @@
       .tab {
         border: 0; background: transparent; padding: 7px 14px; border-radius: 9px;
         color: var(--muted); cursor: pointer; transition: background 0.2s, color 0.2s;
+        text-decoration: none;
       }
       .tab:hover { color: var(--text); }
       .tab.active { background: rgba(34, 211, 238, 0.15); color: var(--text); box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35); }
@@ -323,6 +324,293 @@
         color: var(--hot); text-transform: uppercase; letter-spacing: 0.1em;
       }
 
+      /* Drive: a cartoon look, flat colours and thick ink outlines */
+      .drive {
+        --ink: #0c0e1c;
+        --paper: #fff8e7;
+        --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #23472b;
+      }
+      .drive-scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+      .drive-scroller::-webkit-scrollbar { display: none; }
+      .drive-page {
+        position: relative; overflow: hidden; color: var(--ink); font-family: var(--font);
+        background:
+          radial-gradient(circle at 10px 10px, #1d3d24 0 4px, transparent 4.5px) 0 0 / 90px 70px,
+          radial-gradient(circle at 50px 45px, #2f5a37 0 3px, transparent 3.5px) 0 0 / 110px 90px,
+          #23472b;
+      }
+
+      /* Sky */
+      .drive-intro {
+        position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 0 24px; overflow: hidden;
+        background: linear-gradient(to bottom, #24316c 0 82%, var(--ink) 82% calc(82% + 4px), #23472b calc(82% + 4px));
+        border-bottom: 4px solid var(--ink);
+      }
+      .drive-hills { position: absolute; left: 0; right: 0; bottom: 18%; height: 0; }
+      .drive-hill {
+        position: absolute; bottom: 0; background: #2f6338;
+        border: 4px solid var(--ink); border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      }
+      .drive-hill::before {
+        content: ""; position: absolute; left: 22%; top: 14%; width: 22%; height: 16%; border-radius: 50%;
+        background: #3f7a48; transform: rotate(-20deg);
+      }
+      .drive-hill::after {
+        content: ""; position: absolute; left: 58%; top: 42%; width: 9px; height: 9px; border-radius: 50%;
+        background: #25512d; box-shadow: 22px 14px 0 #25512d, -14px 26px 0 #25512d;
+      }
+      .drive-hill.back { background: #244f2c; }
+      .drive-hill.one { left: -2%; width: 300px; height: 170px; }
+      .drive-hill.two { left: 58%; width: 340px; height: 190px; }
+      .drive-hill.three { left: 16%; width: 200px; height: 105px; }
+      .drive-hill.four { left: 44%; width: 150px; height: 75px; }
+      .drive-hill.five { left: 82%; width: 230px; height: 120px; }
+      .drive-moon {
+        position: absolute; right: 11%; top: 10%; width: 86px; height: 86px; border-radius: 50%;
+        background: #fff3c4; border: 4px solid var(--ink); box-shadow: 0 0 0 14px rgba(255, 243, 196, 0.08), 0 0 0 30px rgba(255, 243, 196, 0.05);
+      }
+      .drive-moon::before, .drive-moon::after {
+        content: ""; position: absolute; border-radius: 50%; background: #f0dc98; border: 2.5px solid var(--ink);
+      }
+      .drive-moon::before { left: 18px; top: 22px; width: 18px; height: 18px; }
+      .drive-moon::after { left: 46px; top: 46px; width: 12px; height: 12px; }
+      .drive-stars span {
+        position: absolute; width: 14px; height: 14px; background: #ffe680;
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        animation: drive-twinkle 1.8s steps(2) infinite;
+      }
+      .drive-stars span:nth-child(1) { left: 8%; top: 12%; }
+      .drive-stars span:nth-child(2) { left: 22%; top: 30%; animation-delay: 0.4s; transform: scale(0.7); }
+      .drive-stars span:nth-child(3) { left: 40%; top: 8%; animation-delay: 0.9s; }
+      .drive-stars span:nth-child(4) { left: 55%; top: 24%; animation-delay: 0.2s; transform: scale(0.6); }
+      .drive-stars span:nth-child(5) { left: 70%; top: 12%; animation-delay: 1.2s; transform: scale(0.8); }
+      .drive-stars span:nth-child(6) { left: 92%; top: 40%; animation-delay: 0.6s; }
+      .drive-stars span:nth-child(7) { left: 12%; top: 52%; animation-delay: 1.4s; transform: scale(0.6); }
+      .drive-stars span:nth-child(8) { left: 80%; top: 56%; animation-delay: 0.3s; transform: scale(0.7); }
+      .drive-stars span:nth-child(9) { left: 32%; top: 62%; animation-delay: 1s; transform: scale(0.5); }
+      @keyframes drive-twinkle { 50% { opacity: 0.35; } }
+      .drive-cloud {
+        position: absolute; width: 130px; height: 44px; border-radius: 30px; background: #4a5893;
+        border: 3px solid var(--ink); animation: drive-drift 14s ease-in-out infinite alternate;
+      }
+      .drive-cloud::before, .drive-cloud::after {
+        content: ""; position: absolute; background: #4a5893; border: 3px solid var(--ink); border-bottom: 0; border-radius: 50% 50% 0 0;
+      }
+      .drive-cloud::before { left: 18px; bottom: 26px; width: 46px; height: 32px; }
+      .drive-cloud::after { left: 52px; bottom: 26px; width: 60px; height: 44px; }
+      .drive-cloud.one { left: 30%; top: 10%; }
+      .drive-cloud.two { left: 62%; top: 34%; transform: scale(0.7); animation-duration: 18s; }
+      .drive-cloud.three { left: 22%; top: 46%; transform: scale(0.55); animation-duration: 11s; }
+      @keyframes drive-drift { to { translate: 40px 0; } }
+      .drive-kicker {
+        position: relative; z-index: 1; padding: 2px 12px; border: 3px solid var(--ink); border-radius: 999px;
+        background: #ffd23f; font: 700 14px var(--font); transform: rotate(-3deg);
+      }
+      .drive-intro h2 {
+        position: relative; z-index: 1; margin: 14px 0 10px; font: 700 clamp(40px, 7vw, 76px)/1 var(--font);
+        color: #ef4444; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+        text-shadow: 5px 5px 0 var(--ink); transform: rotate(-2deg);
+      }
+      .drive-intro p {
+        position: relative; z-index: 1; margin: 0; max-width: 440px; font-size: 17px;
+        padding: 10px 16px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+      .drive-mouse {
+        position: relative; z-index: 1; margin-top: 26px; width: 26px; height: 40px; border: 3px solid var(--ink); border-radius: 14px;
+        background: white;
+      }
+      .drive-mouse span {
+        position: absolute; left: 50%; top: 6px; width: 5px; height: 9px; margin-left: -2.5px; border-radius: 3px;
+        background: var(--ink); animation: drive-wheel 1.4s ease-in-out infinite;
+      }
+      @keyframes drive-wheel { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+      .drive-hint { position: relative; z-index: 1; margin-top: 6px; font: 700 15px var(--font); color: var(--paper); }
+
+      /* Road and scenery */
+      .drive-road {
+        position: absolute; left: 50%; width: 180px; transform: translateX(-50%); z-index: 1;
+        background:
+          repeating-linear-gradient(to bottom, transparent 0 50px, #e9e2cc 50px 90px) 50% 0 / 6px 100% no-repeat,
+          #3d4152;
+        border: 4px solid var(--ink); border-bottom: 0; border-radius: 34px 34px 0 0;
+        box-shadow: inset 10px 0 0 #4a4f62, inset -10px 0 0 #4a4f62;
+      }
+      .drive-road::before, .drive-road::after {
+        content: ""; position: absolute; top: 30px; bottom: 0; width: 4px; background: #fff8e7; border-radius: 2px;
+      }
+      .drive-road::before { left: 18px; }
+      .drive-road::after { right: 18px; }
+      .drive-tree {
+        position: absolute; z-index: 1; border-radius: 50%; background: #2b7a3a;
+        border: 3px solid var(--ink); box-shadow: 6px 7px 0 rgba(10, 12, 24, 0.4);
+      }
+      .drive-tree::before {
+        content: ""; position: absolute; left: 14%; top: 14%; width: 38%; height: 38%; border-radius: 50%; background: #3c9a4b;
+      }
+      .drive-tree::after {
+        content: ""; position: absolute; right: 18%; bottom: 16%; width: 22%; height: 22%; border-radius: 50%; background: #1f5e2b;
+      }
+      .drive-flowers { position: absolute; left: calc(50% - 150px); z-index: 1; width: 0; height: 0; }
+      .drive-flowers.right { left: calc(50% + 150px); }
+      .drive-flowers span {
+        position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--ink);
+        background: radial-gradient(circle, #ffd23f 0 3px, #ff7eb6 3.5px);
+      }
+      .drive-flowers span:nth-child(1) { left: -20px; top: 0; }
+      .drive-flowers span:nth-child(2) { left: 2px; top: -14px; background: radial-gradient(circle, #ffd23f 0 3px, white 3.5px); }
+      .drive-flowers span:nth-child(3) { left: 10px; top: 8px; background: radial-gradient(circle, #ffd23f 0 3px, #a78bfa 3.5px); }
+      .drive-flowers span { filter: brightness(0.75); }
+      .drive-lamp { position: absolute; left: calc(50% - 112px); z-index: 2; width: 0; height: 0; }
+      .drive-lamp.right { left: calc(50% + 112px); }
+      .drive-lamp::before {
+        content: ""; position: absolute; left: -95px; top: -95px; width: 190px; height: 190px; border-radius: 50%;
+        background: rgba(255, 226, 120, 0.13); box-shadow: inset 0 0 0 30px rgba(255, 226, 120, 0.05);
+        pointer-events: none;
+      }
+      .drive-lamp span {
+        position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%;
+        background: #fff3a8; border: 3px solid var(--ink); box-shadow: 0 0 0 5px rgba(255, 226, 120, 0.35);
+      }
+      .drive-sign {
+        position: absolute; left: calc(50% + 125px); z-index: 2; display: flex; align-items: center; gap: 8px;
+        padding: 5px 12px 5px 5px; border-radius: 10px; white-space: nowrap; transform: rotate(3deg);
+        font: 700 15px var(--font); color: white; background: #2e9e57;
+        border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+      }
+      .drive-sign::after {
+        content: ""; position: absolute; left: 50%; top: 100%; width: 6px; height: 26px; margin: 3px 0 0 -3px;
+        background: #b0b5c3; border: 3px solid var(--ink); border-top: 0; z-index: -1;
+      }
+      .drive-sign-p {
+        width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px;
+        background: #3b82f6; border: 2.5px solid var(--ink); font-weight: 800;
+      }
+      .drive-note {
+        position: absolute; right: calc(50% + 150px); z-index: 3; width: 250px; display: flex; gap: 10px;
+        padding: 14px 16px; border-radius: 6px 18px 8px 16px; background: var(--paper);
+        border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transform: rotate(-2deg);
+      }
+      .drive-note:nth-of-type(2n) { transform: rotate(1.5deg); }
+      .drive-note p { margin: 0; font-size: 16px; line-height: 1.35; }
+      .drive-note-index {
+        flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+        font: 700 15px var(--font); background: #ffd23f; border: 2.5px solid var(--ink);
+      }
+      .drive-start-line {
+        position: absolute; left: 50%; z-index: 2; width: 172px; height: 14px; transform: translateX(-50%);
+        background: conic-gradient(white 25%, var(--ink) 0 50%, white 0 75%, var(--ink) 0) 0 0 / 14px 14px;
+        border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+      }
+      .drive-start-line span {
+        position: absolute; left: 0; right: 0; bottom: 18px; text-align: center;
+        font: 700 20px var(--font); letter-spacing: 0.25em; color: white; -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill;
+      }
+
+      /* Parking lot */
+      .drive-lot {
+        position: absolute; left: 50%; z-index: 2; width: 540px; max-width: 100%; transform: translateX(-50%);
+        padding: 70px 0 0; border-radius: 28px; background: #3d4152;
+        border: 4px solid var(--ink); box-shadow: 7px 8px 0 rgba(10, 12, 24, 0.4);
+      }
+      .drive-lot-sign {
+        position: absolute; left: 22px; top: 14px; width: 42px; height: 42px; border-radius: 10px; transform: rotate(-6deg);
+        display: grid; place-items: center; font: 800 26px var(--font); color: white;
+        background: #3b82f6; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      }
+      .drive-stalls { display: flex; justify-content: center; }
+      .drive-stall {
+        width: 92px; height: 122px; display: grid; place-items: center; flex: none;
+        border-left: 4px solid #fff8e7;
+      }
+      .drive-stall:last-child { border-right: 4px solid #fff8e7; }
+      .drive-stall .car-svg { margin: -4px; }
+      .drive-stall.target { position: relative; }
+      .drive-stall.target::before {
+        content: ""; position: absolute; inset: 5px; border-radius: 12px; border: 3px dashed #ffd23f;
+        animation: drive-pulse 1s steps(2) infinite;
+      }
+      .drive-stall.target span { font: 800 50px var(--font); color: rgba(255, 248, 231, 0.25); }
+      .drive-lot.parked .drive-stall.target::before {
+        border: 3px solid var(--ink); background: #7ee08a; animation: none;
+      }
+      @keyframes drive-pulse { 50% { opacity: 0.25; } }
+      .drive-curb {
+        width: 74px; height: 10px; margin: -5px auto 22px; border-radius: 5px; border: 2.5px solid var(--ink);
+        background: repeating-linear-gradient(to right, #ffd23f 0 10px, var(--ink) 10px 20px);
+      }
+      .drive-end {
+        position: absolute; left: 50%; top: calc(100% + 34px); margin: 0; padding: 8px 18px; white-space: nowrap;
+        transform: translateX(-50%) rotate(-1.5deg); font: 700 18px var(--font);
+        background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink);
+      }
+      .drive-lot.parked .drive-end { background: #ffd23f; }
+
+      /* The car */
+      .drive-car { position: absolute; left: 50%; width: 68px; height: 116px; margin-left: -34px; z-index: 6; }
+      .drive-car.pinned { top: 50%; margin-top: -58px; }
+      .drive-car .car-svg {
+        position: relative; display: block; margin: -4px; overflow: visible;
+        filter: drop-shadow(6px 7px 0 rgba(10, 12, 24, 0.45));
+      }
+      .drive-car.moving .car-svg { animation: drive-idle 0.16s steps(2) infinite; }
+      @keyframes drive-idle { 50% { transform: translateY(1px); } }
+      .car-svg .tail { fill: #b91c1c; }
+      .drive-car.driving .tail { fill: #ff5a5a; }
+      .drive-car.reversing .tail { fill: white; }
+      .beam { position: absolute; left: 50%; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+      .beam.front {
+        top: 96%; width: 150px; height: 160px; margin-left: -75px;
+        background: rgba(255, 236, 130, 0.55);
+        clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+      }
+      .beam.rear {
+        bottom: 98%; width: 120px; height: 110px; margin-left: -60px;
+        background: rgba(255, 250, 240, 0.6);
+        clip-path: polygon(28% 100%, 72% 100%, 100% 0, 0 0);
+      }
+      .drive-car.driving .beam.front, .drive-car.reversing .beam.rear { opacity: 1; }
+      .puffs { position: absolute; left: 16px; top: -6px; width: 0; height: 0; opacity: 0; }
+      .drive-car.moving.driving .puffs { opacity: 1; }
+      .puffs span {
+        position: absolute; width: 12px; height: 12px; border-radius: 50%; background: white; border: 2.5px solid var(--ink);
+        animation: drive-puff 0.8s steps(4) infinite;
+      }
+      .puffs span:nth-child(2) { animation-delay: 0.27s; }
+      .puffs span:nth-child(3) { animation-delay: 0.54s; }
+      @keyframes drive-puff {
+        from { transform: translate(0, 0) scale(0.6); opacity: 1; }
+        to { transform: translate(-12px, -36px) scale(1.6); opacity: 0; }
+      }
+
+      .drive-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+      .drive-sensor { position: absolute; left: 0; right: 0; top: -1000%; bottom: 50%; }
+
+      /* Dashboard */
+      .drive-hud {
+        position: absolute; left: 16px; top: 16px; z-index: 10; width: 230px; padding: 12px 14px;
+        border-radius: 16px; background: var(--paper); color: var(--ink); font-family: var(--font);
+        border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+      }
+      .drive-hud-status { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+      .drive-hud .dot { width: 12px; height: 12px; border-radius: 50%; background: #cbd5e1; border: 2.5px solid var(--ink); }
+      .drive-hud.go .dot { background: #4ade80; }
+      .drive-hud.reverse .dot { background: white; }
+      .drive-hud.done .dot { background: #3b82f6; }
+      .drive-hud-track { position: relative; height: 12px; margin: 12px 0 8px; border-radius: 6px; background: white; border: 2.5px solid var(--ink); }
+      .drive-hud-track .fill { height: 100%; border-radius: 4px; background: #ef4444; }
+      .drive-hud-track .marker {
+        position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+        background: #ffd23f; border: 2.5px solid var(--ink);
+      }
+      .drive-hud-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+      .drive-hud-lights { display: flex; gap: 6px; }
+      .drive-hud-lights .lamp { width: 22px; height: 13px; border-radius: 7px; background: #cbd5e1; border: 2.5px solid var(--ink); }
+      .drive-hud-lights .lamp.head.on { background: #fff08c; }
+      .drive-hud-lights .lamp.rear.on { background: white; box-shadow: 0 0 0 3px #ffd23f; }
+
       @media (max-width: 760px) {
         .app { padding: 0 12px 12px; }
         .topbar-end { margin-left: 0; }
@@ -330,6 +618,7 @@
         .outline { display: none; }
         .panel { display: none; }
         .trays { width: 50%; right: 16px; }
+        .drive-note, .drive-sign, .drive-hud { display: none; }
       }
     </style>
   </head>

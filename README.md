@@ -27,11 +27,14 @@ npm run format:check   # elm-format
 npm run review         # elm-review
 ```
 
-The demo has four examples, each with its own detector:
+The demo has five examples, each with its own detector:
 
 - Orbits: planets and comets moved by CSS animations, checked on every animation frame.
 - Drag & drop: a card that lights up the tray under it and is filed there when you drop it.
 - Meteor shower: a small game where the ship loses a life when it touches a meteor.
 - Scroll sensor: a fixed line that highlights the chapter under it, checked on scroll events with `tickEvent`.
+- Drive: a car that follows the middle of the view down a long road, reverses with its lights on, and parks; its collisions with the view, the start line and a curb decide when it moves, checked on scroll events with `tickEvent`.
+
+Each example has its own address, so you can link to it: add `#orbits`, `#drag`, `#meteors`, `#scroll` or `#drive` to the demo URL.
 
 The "Bounding boxes" switch in the header draws the boxes the detector tracks.

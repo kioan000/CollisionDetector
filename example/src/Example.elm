@@ -1,13 +1,16 @@
 module Example exposing (main)
 
-import Browser exposing (Document)
+import Browser exposing (Document, UrlRequest)
+import Browser.Navigation as Navigation
 import Demo.Dodge as Dodge
 import Demo.Drag as Drag
+import Demo.Drive as Drive
 import Demo.Orbits as Orbits
 import Demo.Scroll as Scroll
-import Html exposing (Html, a, button, code, div, header, input, label, main_, nav, p, span, strong, text)
+import Html exposing (Html, a, code, div, header, input, label, main_, nav, p, span, strong, text)
 import Html.Attributes exposing (checked, class, classList, href, type_)
-import Html.Events exposing (onCheck, onClick)
+import Html.Events exposing (onCheck)
+import Url exposing (Url)
 
 
 type Tab
@@ -15,11 +18,12 @@ type Tab
     | DragTab
     | DodgeTab
     | ScrollTab
+    | DriveTab
 
 
 tabs : List Tab
 tabs =
-    [ OrbitsTab, DragTab, DodgeTab, ScrollTab ]
+    [ OrbitsTab, DragTab, DodgeTab, ScrollTab, DriveTab ]
 
 
 type Page
@@ -27,30 +31,67 @@ type Page
     | DragPage Drag.Model
     | DodgePage Dodge.Model
     | ScrollPage Scroll.Model
+    | DrivePage Drive.Model
 
 
 type alias Model =
     { page : Page
     , debug : Bool
+    , key : Navigation.Key
     }
 
 
 type Msg
-    = SelectTab Tab
+    = UrlChanged Url
+    | LinkClicked UrlRequest
     | SetDebug Bool
     | OrbitsMsg Orbits.Msg
     | DragMsg Drag.Msg
     | DodgeMsg Dodge.Msg
     | ScrollMsg Scroll.Msg
+    | DriveMsg Drive.Msg
 
 
-init : () -> ( Model, Cmd Msg )
-init _ =
+init : () -> Url -> Navigation.Key -> ( Model, Cmd Msg )
+init _ url key =
     let
         ( page, cmd ) =
-            initPage OrbitsTab
+            initPage (tabFromUrl url)
     in
-    ( { page = page, debug = False }, cmd )
+    ( { page = page, debug = False, key = key }, cmd )
+
+
+{-| Each demo has its own address, such as `#drive`. The address lives in the
+fragment, so a static host such as GitHub Pages serves the same page for all
+of them.
+-}
+slug : Tab -> String
+slug tab =
+    case tab of
+        OrbitsTab ->
+            "orbits"
+
+        DragTab ->
+            "drag"
+
+        DodgeTab ->
+            "meteors"
+
+        ScrollTab ->
+            "scroll"
+
+        DriveTab ->
+            "drive"
+
+
+{-| The demo an address points to. Any other address opens the first one.
+-}
+tabFromUrl : Url -> Tab
+tabFromUrl url =
+    tabs
+        |> List.filter (\tab -> url.fragment == Just (slug tab))
+        |> List.head
+        |> Maybe.withDefault OrbitsTab
 
 
 {-| Each demo starts with a new detector, so switching tabs never leaves the
@@ -70,6 +111,9 @@ initPage tab =
 
         ScrollTab ->
             Scroll.init |> wrap ScrollPage ScrollMsg
+
+        DriveTab ->
+            Drive.init |> wrap DrivePage DriveMsg
 
 
 wrap : (model -> Page) -> (msg -> Msg) -> ( model, Cmd msg ) -> ( Page, Cmd Msg )
@@ -92,11 +136,25 @@ tabOf page =
         ScrollPage _ ->
             ScrollTab
 
+        DrivePage _ ->
+            DriveTab
+
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case ( msg, model.page ) of
-        ( SelectTab tab, _ ) ->
+        ( LinkClicked (Browser.Internal url), _ ) ->
+            ( model, Navigation.pushUrl model.key (Url.toString url) )
+
+        ( LinkClicked (Browser.External href), _ ) ->
+            ( model, Navigation.load href )
+
+        ( UrlChanged url, _ ) ->
+            let
+                tab : Tab
+                tab =
+                    tabFromUrl url
+            in
             if tab == tabOf model.page then
                 ( model, Cmd.none )
 
@@ -122,6 +180,9 @@ update msg model =
         ( ScrollMsg subMsg, ScrollPage sub ) ->
             Scroll.update subMsg sub |> wrap ScrollPage ScrollMsg |> withPage model
 
+        ( DriveMsg subMsg, DrivePage sub ) ->
+            Drive.update subMsg sub |> wrap DrivePage DriveMsg |> withPage model
+
         _ ->
             -- A message from a demo that is no longer on screen.
             ( model, Cmd.none )
@@ -146,6 +207,9 @@ subscriptions model =
 
         ScrollPage _ ->
             Sub.none
+
+        DrivePage sub ->
+            Drive.subscriptions sub |> Sub.map DriveMsg
 
 
 
@@ -183,6 +247,12 @@ info tab =
         ScrollTab ->
             { label = "Scroll sensor"
             , summary = "Scroll the article. The scroll events run the checks, and the chapter under the sensor line becomes the active one."
+            , api = [ "tickEvent", "withCollisionEvent" ]
+            }
+
+        DriveTab ->
+            { label = "Drive"
+            , summary = "Scroll down the road. The car starts to follow you when it touches the middle of the view, reverses with its lights on when you scroll up, and stops at the start line or in the parking space."
             , api = [ "tickEvent", "withCollisionEvent" ]
             }
 
@@ -231,9 +301,9 @@ view model =
 
 viewTab : Tab -> Tab -> Html Msg
 viewTab current tab =
-    button
+    a
         [ classList [ ( "tab", True ), ( "active", tab == current ) ]
-        , onClick (SelectTab tab)
+        , href ("#" ++ slug tab)
         ]
         [ text (info tab).label ]
 
@@ -253,12 +323,17 @@ viewPage model =
         ScrollPage sub ->
             Scroll.view model.debug sub |> Html.map ScrollMsg
 
+        DrivePage sub ->
+            Drive.view model.debug sub |> Html.map DriveMsg
+
 
 main : Program () Model Msg
 main =
-    Browser.document
+    Browser.application
         { init = init
         , view = view
         , update = update
         , subscriptions = subscriptions
+        , onUrlRequest = LinkClicked
+        , onUrlChange = UrlChanged
         }
